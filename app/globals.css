@@ -1748,6 +1748,9 @@ html:not(.reveal-ready) .hl {
 /* ---------- Closing statement: giant lines slide in from both sides as you scroll ---------- */
 .kinetic {
   display: grid;
+  /* Narrow column so the left/right lines sit close together; the section stays full width so slide-ins aren't clipped */
+  grid-template-columns: min(100%, 920px);
+  justify-content: center;
   padding-block: var(--s9) var(--s6);
   overflow: hidden;
   font-family: "Unbounded Variable", var(--font-display);
