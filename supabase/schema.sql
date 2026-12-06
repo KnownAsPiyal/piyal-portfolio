@@ -115,6 +115,12 @@ drop policy if exists "heartbeat read" on public.heartbeat;
 create policy "heartbeat read" on public.heartbeat for select using (true);
 insert into public.heartbeat (id) values (1) on conflict do nothing;
 
+-- Month ranges picked in the admin (end_date null = ongoing); period holds the display text built from them
+alter table public.experience add column if not exists start_date date;
+alter table public.experience add column if not exists end_date date;
+alter table public.projects add column if not exists start_date date;
+alter table public.projects add column if not exists end_date date;
+
 -- Recommendations from people you worked with
 create table if not exists public.testimonials (
   id uuid primary key default gen_random_uuid(),

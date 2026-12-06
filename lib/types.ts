@@ -28,6 +28,8 @@ export type Project = {
   hide_client: boolean;
   status: string;
   period: string;
+  start_date?: string | null;
+  end_date?: string | null;
   role: string;
   team: string;
   stack: string[];
@@ -51,6 +53,8 @@ export type Experience = {
   company: string;
   role: string;
   period: string;
+  start_date?: string | null;
+  end_date?: string | null;
   location: string;
   bullets: string[];
   sort_order: number;

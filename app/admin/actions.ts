@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/server";
 import { lists } from "@/lib/lists";
+import { readRange } from "@/lib/dates";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const bool = (f: FormData, k: string) => f.get(k) === "on";
@@ -51,6 +52,21 @@ function refreshSite() {
 
 function back(path: string, params: Record<string, string>): never {
   redirect(`${path}?${new URLSearchParams(params).toString()}`);
+}
+
+/** From/To/Ongoing → { start_date, end_date, period }, or the old free-text period when no dates are picked. */
+function dates(f: FormData, errorPath: string) {
+  const r = readRange(str(f, "start_month"), str(f, "end_month"), bool(f, "ongoing"));
+  if (!r) return { start_date: null as string | null, end_date: null as string | null, period: str(f, "period") };
+  if (r.error !== undefined) back(errorPath, { error: r.error });
+  return { start_date: r.start_date as string | null, end_date: r.end_date ?? null, period: r.period ?? "" };
+}
+
+// Saving dates before schema.sql has been re-run fails with "column not found"; say what to do instead
+function friendly(message: string) {
+  return /start_date|end_date/.test(message)
+    ? "The date columns don't exist yet. Run supabase/schema.sql again in Supabase's SQL Editor, then save."
+    : message;
 }
 
 /* Auth */
@@ -116,7 +132,7 @@ export async function saveProject(form: FormData) {
     client_label: str(form, "client_label"),
     hide_client: bool(form, "hide_client"),
     status: str(form, "status"),
-    period: str(form, "period"),
+    ...dates(form, id ? `/admin/projects/${id}` : "/admin/projects/new"),
     role: str(form, "role"),
     team: str(form, "team"),
     stack: csv(form, "stack"),
@@ -148,7 +164,7 @@ export async function saveProject(form: FormData) {
     : await supabase.from("projects").insert(row);
 
   if (error) {
-    const msg = error.code === "23505" ? "Another project already uses that URL slug." : error.message;
+    const msg = error.code === "23505" ? "Another project already uses that URL slug." : friendly(error.message);
     back(id ? `/admin/projects/${id}` : "/admin/projects/new", { error: msg });
   }
   refreshSite();
@@ -181,7 +197,7 @@ export async function saveExperience(form: FormData) {
   const row = {
     company: str(form, "company"),
     role: str(form, "role"),
-    period: str(form, "period"),
+    ...dates(form, "/admin/experience"),
     location: str(form, "location"),
     bullets: lines(form, "bullets"),
     sort_order: Number(str(form, "sort_order")) || 100,
@@ -190,7 +206,7 @@ export async function saveExperience(form: FormData) {
   const { error } = id
     ? await supabase.from("experience").update(row).eq("id", id)
     : await supabase.from("experience").insert(row);
-  if (error) back("/admin/experience", { error: error.message });
+  if (error) back("/admin/experience", { error: friendly(error.message) });
   refreshSite();
   back("/admin/experience", { saved: row.company });
 }

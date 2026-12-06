@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { saveProject } from "@/app/admin/actions";
 import SubmitButton from "./SubmitButton";
+import DateRange from "./DateRange";
 import type { Project } from "@/lib/types";
 
 const statuses = ["", "Launched", "Live, ongoing", "Engagement completed", "In development", "Pre-launch", "Discovery only"];
@@ -77,10 +78,7 @@ export default function ProjectForm({ p }: { p?: Project }) {
             <span>Team</span>
             <input type="text" name="team" defaultValue={p?.team} placeholder="e.g. 3 theme engineers, 1 QA" />
           </label>
-          <label className="field">
-            <span>When</span>
-            <input type="text" name="period" defaultValue={p?.period} placeholder="e.g. 2025 to 2026" />
-          </label>
+          <DateRange start={p?.start_date} end={p?.end_date} period={p?.period} />
           <label className="field">
             <span>Stack</span>
             <input type="text" name="stack" defaultValue={p?.stack.join(", ")} placeholder="Shopify, Liquid, JavaScript" />

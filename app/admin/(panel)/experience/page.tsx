@@ -3,6 +3,7 @@ import { deleteExperience, saveExperience } from "../../actions";
 import SubmitButton from "@/components/admin/SubmitButton";
 import DeleteButton from "@/components/admin/DeleteButton";
 import Notice from "@/components/admin/Notice";
+import DateRange from "@/components/admin/DateRange";
 import type { Experience } from "@/lib/types";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -19,10 +20,7 @@ function ExperienceFields({ e }: { e?: Experience }) {
         <span>Role</span>
         <input type="text" name="role" defaultValue={e?.role} />
       </label>
-      <label className="field">
-        <span>Dates</span>
-        <input type="text" name="period" defaultValue={e?.period} placeholder="2024 to now" />
-      </label>
+      <DateRange start={e?.start_date} end={e?.end_date} period={e?.period} />
       <label className="field">
         <span>Location</span>
         <input type="text" name="location" defaultValue={e?.location} />
