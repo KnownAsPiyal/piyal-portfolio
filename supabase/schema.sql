@@ -1,0 +1,116 @@
+-- Run this once in Supabase > SQL Editor. It is safe to re-run: it drops nothing.
+
+create extension if not exists pgcrypto;
+
+-- Who may use /admin. Add your login email after running this file:
+--   insert into public.admins (email) values ('you@example.com');
+create table if not exists public.admins (
+  email text primary key
+);
+
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.admins
+    where lower(email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+  );
+$$;
+
+-- One row of site-wide text
+create table if not exists public.settings (
+  id int primary key default 1 check (id = 1),
+  name text not null default 'Your name',
+  role text not null default '',
+  status_line text not null default 'Available for new work',
+  available boolean not null default true,
+  headline text not null default '',
+  intro text not null default '',
+  about text not null default '',
+  email text not null default '',
+  location text not null default '',
+  resume_url text not null default '',
+  skills text[] not null default '{}',
+  stats jsonb not null default '[]'::jsonb,    -- [{ "value": "4", "label": "Years in practice" }]
+  socials jsonb not null default '[]'::jsonb,  -- [{ "label": "GitHub", "url": "https://..." }]
+  availability text not null default '',
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.projects (
+  id uuid primary key default gen_random_uuid(),
+  slug text unique not null,
+  title text not null,
+  kind text not null default 'client' check (kind in ('client', 'personal')),
+  client text not null default '',
+  client_label text not null default '',      -- shown instead of the name when hide_client is on
+  hide_client boolean not null default false,
+  status text not null default '',
+  period text not null default '',
+  role text not null default '',
+  team text not null default '',
+  stack text[] not null default '{}',
+  summary text not null default '',
+  problem text not null default '',
+  approach text not null default '',
+  built text[] not null default '{}',         -- what you delivered yourself
+  advised text[] not null default '{}',       -- what you only advised on
+  planned text[] not null default '{}',       -- planned or not launched
+  outcome text not null default '',
+  metrics text[] not null default '{}',
+  live_url text not null default '',
+  repo_url text not null default '',
+  featured boolean not null default false,
+  published boolean not null default false,
+  sort_order int not null default 100,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.experience (
+  id uuid primary key default gen_random_uuid(),
+  company text not null,
+  role text not null default '',
+  period text not null default '',
+  location text not null default '',
+  bullets text[] not null default '{}',
+  sort_order int not null default 100
+);
+
+alter table public.admins enable row level security;
+alter table public.settings enable row level security;
+alter table public.projects enable row level security;
+alter table public.experience enable row level security;
+
+-- admins: nobody reads or writes through the API (manage it in the SQL editor)
+drop policy if exists "admins self read" on public.admins;
+create policy "admins self read" on public.admins for select using (public.is_admin());
+
+drop policy if exists "settings public read" on public.settings;
+create policy "settings public read" on public.settings for select using (true);
+drop policy if exists "settings admin write" on public.settings;
+create policy "settings admin write" on public.settings for all using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "projects public read" on public.projects;
+create policy "projects public read" on public.projects for select using (published or public.is_admin());
+drop policy if exists "projects admin write" on public.projects;
+create policy "projects admin write" on public.projects for all using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "experience public read" on public.experience;
+create policy "experience public read" on public.experience for select using (true);
+drop policy if exists "experience admin write" on public.experience;
+create policy "experience admin write" on public.experience for all using (public.is_admin()) with check (public.is_admin());
+
+-- Tiny table the daily cron pings so the free project stays active
+create table if not exists public.heartbeat (
+  id int primary key default 1 check (id = 1),
+  pinged_at timestamptz not null default now()
+);
+alter table public.heartbeat enable row level security;
+drop policy if exists "heartbeat read" on public.heartbeat;
+create policy "heartbeat read" on public.heartbeat for select using (true);
+insert into public.heartbeat (id) values (1) on conflict do nothing;

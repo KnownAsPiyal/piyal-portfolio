@@ -1,0 +1,202 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { createAdminClient } from "@/lib/supabase/server";
+
+const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+const bool = (f: FormData, k: string) => f.get(k) === "on";
+const lines = (f: FormData, k: string) =>
+  str(f, k)
+    .split("\n")
+    .map((s) => s.trim())
+    .filter(Boolean);
+const csv = (f: FormData, k: string) =>
+  str(f, k)
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+const pairs = <A extends string, B extends string>(f: FormData, k: string, a: A, b: B) =>
+  lines(f, k)
+    .map((l) => l.split("|").map((s) => s.trim()))
+    .filter((p) => p[0] && p[1])
+    .map((p) => ({ [a]: p[0], [b]: p[1] }) as Record<A | B, string>);
+
+function slugify(s: string) {
+  return s
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
+}
+
+async function requireAdmin() {
+  const supabase = await createAdminClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/admin/login");
+  const { data: ok } = await supabase.rpc("is_admin");
+  if (!ok) redirect("/admin/login?error=" + encodeURIComponent("This account isn't on the admin list."));
+  return supabase;
+}
+
+function refreshSite() {
+  revalidatePath("/", "layout");
+}
+
+function back(path: string, params: Record<string, string>): never {
+  redirect(`${path}?${new URLSearchParams(params).toString()}`);
+}
+
+/* Auth */
+
+export async function signIn(_prev: string | null, form: FormData): Promise<string | null> {
+  const supabase = await createAdminClient();
+  const { error } = await supabase.auth.signInWithPassword({
+    email: str(form, "email"),
+    password: String(form.get("password") ?? ""),
+  });
+  if (error) return "Email or password is wrong.";
+  redirect("/admin");
+}
+
+export async function signOut() {
+  const supabase = await createAdminClient();
+  await supabase.auth.signOut();
+  redirect("/admin/login");
+}
+
+/* Site text */
+
+export async function saveSettings(form: FormData) {
+  const supabase = await requireAdmin();
+  const { error } = await supabase
+    .from("settings")
+    .update({
+      name: str(form, "name"),
+      role: str(form, "role"),
+      status_line: str(form, "status_line"),
+      available: bool(form, "available"),
+      headline: str(form, "headline"),
+      intro: str(form, "intro"),
+      about: str(form, "about"),
+      email: str(form, "email"),
+      location: str(form, "location"),
+      resume_url: str(form, "resume_url"),
+      availability: str(form, "availability"),
+      skills: csv(form, "skills"),
+      stats: pairs(form, "stats", "value", "label"),
+      socials: pairs(form, "socials", "label", "url"),
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", 1);
+  if (error) back("/admin/settings", { error: error.message });
+  refreshSite();
+  back("/admin/settings", { saved: "1" });
+}
+
+/* Projects */
+
+export async function saveProject(form: FormData) {
+  const supabase = await requireAdmin();
+  const id = str(form, "id");
+  const title = str(form, "title");
+  if (!title) back(id ? `/admin/projects/${id}` : "/admin/projects/new", { error: "Title is required." });
+
+  const row = {
+    title,
+    slug: slugify(str(form, "slug") || title),
+    kind: str(form, "kind") === "personal" ? "personal" : "client",
+    client: str(form, "client"),
+    client_label: str(form, "client_label"),
+    hide_client: bool(form, "hide_client"),
+    status: str(form, "status"),
+    period: str(form, "period"),
+    role: str(form, "role"),
+    team: str(form, "team"),
+    stack: csv(form, "stack"),
+    summary: str(form, "summary"),
+    problem: str(form, "problem"),
+    approach: str(form, "approach"),
+    built: lines(form, "built"),
+    advised: lines(form, "advised"),
+    planned: lines(form, "planned"),
+    outcome: str(form, "outcome"),
+    metrics: lines(form, "metrics"),
+    live_url: str(form, "live_url"),
+    repo_url: str(form, "repo_url"),
+    featured: bool(form, "featured"),
+    published: bool(form, "published"),
+    sort_order: Number(str(form, "sort_order")) || 100,
+    updated_at: new Date().toISOString(),
+  };
+
+  // Only one featured project at a time
+  if (row.featured) {
+    let q = supabase.from("projects").update({ featured: false }).eq("featured", true);
+    if (id) q = q.neq("id", id);
+    await q;
+  }
+
+  const { error } = id
+    ? await supabase.from("projects").update(row).eq("id", id)
+    : await supabase.from("projects").insert(row);
+
+  if (error) {
+    const msg = error.code === "23505" ? "Another project already uses that URL slug." : error.message;
+    back(id ? `/admin/projects/${id}` : "/admin/projects/new", { error: msg });
+  }
+  refreshSite();
+  back("/admin", { saved: title });
+}
+
+export async function deleteProject(form: FormData) {
+  const supabase = await requireAdmin();
+  const { error } = await supabase.from("projects").delete().eq("id", str(form, "id"));
+  if (error) back("/admin", { error: error.message });
+  refreshSite();
+  back("/admin", { deleted: str(form, "title") });
+}
+
+export async function setPublished(form: FormData) {
+  const supabase = await requireAdmin();
+  await supabase
+    .from("projects")
+    .update({ published: str(form, "published") === "true", updated_at: new Date().toISOString() })
+    .eq("id", str(form, "id"));
+  refreshSite();
+  revalidatePath("/admin");
+}
+
+/* Experience */
+
+export async function saveExperience(form: FormData) {
+  const supabase = await requireAdmin();
+  const id = str(form, "id");
+  const row = {
+    company: str(form, "company"),
+    role: str(form, "role"),
+    period: str(form, "period"),
+    location: str(form, "location"),
+    bullets: lines(form, "bullets"),
+    sort_order: Number(str(form, "sort_order")) || 100,
+  };
+  if (!row.company) back("/admin/experience", { error: "Company is required." });
+  const { error } = id
+    ? await supabase.from("experience").update(row).eq("id", id)
+    : await supabase.from("experience").insert(row);
+  if (error) back("/admin/experience", { error: error.message });
+  refreshSite();
+  back("/admin/experience", { saved: row.company });
+}
+
+export async function deleteExperience(form: FormData) {
+  const supabase = await requireAdmin();
+  await supabase.from("experience").delete().eq("id", str(form, "id"));
+  refreshSite();
+  back("/admin/experience", { deleted: str(form, "company") });
+}
