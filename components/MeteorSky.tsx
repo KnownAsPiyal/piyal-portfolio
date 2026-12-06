@@ -9,6 +9,7 @@ type Meteor = { x: number; y: number; vx: number; vy: number; life: number; max:
  * Fixed night sky behind the whole page.
  * Three star layers drift at different speeds on scroll and pointer move (parallax).
  * Meteors are drawn additively with a blur so their heads bloom.
+ * Stars near the cursor link to it with faint lines, and clicking empty space launches a meteor.
  * With prefers-reduced-motion the sky is drawn once and stays still.
  */
 export default function MeteorSky() {
@@ -32,6 +33,9 @@ export default function MeteorSky() {
     let pointerY = 0;
     let px = 0;
     let py = 0;
+    let mouseX = -9999;
+    let mouseY = -9999;
+    const LINK = 140; // px: how close a star must be to the cursor to link to it
 
     const resize = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -54,12 +58,12 @@ export default function MeteorSky() {
       if (reduce) draw(0);
     };
 
-    const spawn = () => {
+    const spawn = (atX?: number, atY?: number) => {
       const angle = (Math.PI / 180) * (24 + Math.random() * 14);
       const speed = 9 + Math.random() * 6;
       meteors.push({
-        x: w * (0.15 + Math.random() * 0.9),
-        y: -20 + Math.random() * h * 0.35,
+        x: atX ?? w * (0.15 + Math.random() * 0.9),
+        y: atY ?? -20 + Math.random() * h * 0.35,
         vx: -Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
         life: 0,
@@ -75,6 +79,7 @@ export default function MeteorSky() {
       px += (pointerX - px) * 0.05;
       py += (pointerY - py) * 0.05;
 
+      const links: [number, number, number][] = [];
       for (const s of stars) {
         const shiftY = reduce ? 0 : scroll * s.depth * 0.12 + py * s.depth * 8;
         const shiftX = reduce ? 0 : px * s.depth * 8;
@@ -88,8 +93,24 @@ export default function MeteorSky() {
         ctx.beginPath();
         ctx.arc(x, y, s.r, 0, Math.PI * 2);
         ctx.fill();
+        if (!reduce && s.depth > 0.5) {
+          const d = Math.hypot(x - mouseX, y - mouseY);
+          if (d < LINK) links.push([x, y, 1 - d / LINK]);
+        }
       }
       ctx.globalAlpha = 1;
+
+      if (links.length) {
+        ctx.lineWidth = 0.8;
+        const rgb = light ? "58, 64, 102" : "223, 228, 255";
+        for (const [x, y, k] of links) {
+          ctx.strokeStyle = `rgba(${rgb}, ${0.35 * k})`;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(mouseX, mouseY);
+          ctx.stroke();
+        }
+      }
 
       if (reduce) return;
 
@@ -150,6 +171,18 @@ export default function MeteorSky() {
     const onPointer = (e: PointerEvent) => {
       pointerX = e.clientX / w - 0.5;
       pointerY = e.clientY / h - 0.5;
+      if (e.pointerType === "mouse") {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+      }
+    };
+    const onLeave = () => {
+      mouseX = mouseY = -9999;
+    };
+    // Click on empty space (not a link, button or field) to launch a meteor from there
+    const onDown = (e: PointerEvent) => {
+      if ((e.target as Element).closest?.("a, button, input, textarea, select, label, summary")) return;
+      spawn(e.clientX, e.clientY);
     };
     const onVisibility = () => {
       cancelAnimationFrame(raf);
@@ -164,6 +197,8 @@ export default function MeteorSky() {
     window.addEventListener("themechange", onTheme);
     if (!reduce) {
       window.addEventListener("pointermove", onPointer, { passive: true });
+      window.addEventListener("pointerdown", onDown, { passive: true });
+      document.documentElement.addEventListener("pointerleave", onLeave);
       document.addEventListener("visibilitychange", onVisibility);
       raf = requestAnimationFrame(loop);
     }
@@ -172,6 +207,8 @@ export default function MeteorSky() {
       window.removeEventListener("resize", resize);
       window.removeEventListener("themechange", onTheme);
       window.removeEventListener("pointermove", onPointer);
+      window.removeEventListener("pointerdown", onDown);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);

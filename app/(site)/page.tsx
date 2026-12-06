@@ -1,6 +1,8 @@
+import { Fragment, type CSSProperties } from "react";
 import Link from "next/link";
 import SiteChrome from "@/components/SiteChrome";
 import ContactForm from "@/components/ContactForm";
+import CountUp from "@/components/CountUp";
 import { ProjectGroups } from "@/components/ProjectRow";
 import {
   getCertifications,
@@ -63,7 +65,15 @@ export default async function Home() {
             <span className={`status-dot${settings.available ? " on" : ""}`} aria-hidden="true" />
             {settings.status_line}
           </p>
-          <h1>{settings.headline}</h1>
+          <h1 aria-label={settings.headline}>
+            {settings.headline.split(/\s+/).map((word, i) => (
+              <Fragment key={i}>
+                <span className="word" aria-hidden="true" style={{ "--i": i } as CSSProperties}>
+                  {word}
+                </span>{" "}
+              </Fragment>
+            ))}
+          </h1>
           <p className="hero-intro">{settings.intro}</p>
           <div className="hero-actions">
             <a className="btn btn-primary" href="#work">
@@ -84,7 +94,7 @@ export default async function Home() {
             <div className="hero-meta">
               {stats.map((s) => (
                 <div key={s.label}>
-                  <strong>{s.value}</strong>
+                  <CountUp value={s.value} />
                   <span className="label">{s.label}</span>
                 </div>
               ))}
