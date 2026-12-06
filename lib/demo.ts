@@ -4,12 +4,12 @@ import type { Experience, Project, Settings } from "./types";
 
 export const demoSettings: Settings = {
   name: "Piyal",
-  role: "Software Engineer, Shopify themes",
+  role: "Shopify Developer & Front-end Engineer",
   status_line: "Demo content · connect Supabase to edit",
   available: true,
-  headline: "Shopify themes built from scratch, and the tooling that ships them.",
+  headline: "Shopify storefronts and front-end interfaces, built from scratch.",
   intro:
-    "I build custom Shopify storefront themes for retail brands at Bevy Commerce. On the side I'm building ticket2pr, an agent that turns a ClickUp ticket and a Figma frame into a pull request.",
+    "I build custom Shopify storefronts for retail brands at Bevy Commerce: themes, app integrations and storefront performance. Beyond Shopify I build front-end interfaces and developer tooling, like ticket2pr, an agent that turns a ClickUp ticket and a Figma frame into a pull request.",
   about:
     "Write a short paragraph about how you work: how you take a Figma file to a theme, how you handle QA, what you care about after launch.",
   email: "you@example.com",
@@ -21,7 +21,7 @@ export const demoSettings: Settings = {
     { label: "GitHub", url: "https://github.com/" },
     { label: "LinkedIn", url: "https://www.linkedin.com/" },
   ],
-  availability: "Open to Shopify theme and storefront engineering roles, remote.",
+  availability: "Open to Shopify development and front-end engineering roles, remote.",
 };
 
 const base = {
@@ -95,10 +95,10 @@ export const demoExperience: Experience[] = [
   {
     id: "demo-exp-1",
     company: "Bevy Commerce",
-    role: "Software Engineer (L4), Shopify themes",
+    role: "Software Engineer (L4), Shopify development",
     period: "Edit dates",
     location: "Remote",
-    bullets: ["Build and customize Shopify storefront themes across client projects."],
+    bullets: ["Build and customize Shopify storefronts across client projects: themes, app integrations such as Recharge, and storefront performance."],
     sort_order: 1,
   },
 ];

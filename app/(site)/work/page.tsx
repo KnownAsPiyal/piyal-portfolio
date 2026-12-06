@@ -7,7 +7,7 @@ export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Work",
-  description: "Every published project: Shopify storefronts for clients and my own builds.",
+  description: "Every published project: Shopify builds for clients, front-end work and my own projects.",
 };
 
 export default async function WorkIndex() {
