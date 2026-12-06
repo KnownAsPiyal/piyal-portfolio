@@ -114,3 +114,10 @@ alter table public.heartbeat enable row level security;
 drop policy if exists "heartbeat read" on public.heartbeat;
 create policy "heartbeat read" on public.heartbeat for select using (true);
 insert into public.heartbeat (id) values (1) on conflict do nothing;
+
+-- Newer Supabase projects don't auto-grant API access; RLS policies above still decide what each role can do
+grant usage on schema public to anon, authenticated;
+grant select on all tables in schema public to anon, authenticated;
+grant insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
