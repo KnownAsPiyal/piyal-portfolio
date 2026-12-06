@@ -8,6 +8,7 @@ export default function CountUp({ value, delay = 700 }: { value: string; delay?:
 
   useEffect(() => {
     const el = ref.current;
+    const wait = delay + (document.documentElement.dataset.intro ? 1800 : 0);
     const m = value.match(/^(\d+)(.*)$/s);
     if (!el || !m || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const target = Number(m[1]);
@@ -17,7 +18,7 @@ export default function CountUp({ value, delay = 700 }: { value: string; delay?:
     el.textContent = `0${rest}`;
     const tick = (t: number) => {
       start ||= t;
-      const k = Math.min(1, (t - start - delay) / 1200);
+      const k = Math.min(1, (t - start - wait) / 1200);
       if (k > 0) el.textContent = `${Math.round(target * (1 - (1 - k) ** 3))}${rest}`;
       if (k < 1) raf = requestAnimationFrame(tick);
     };

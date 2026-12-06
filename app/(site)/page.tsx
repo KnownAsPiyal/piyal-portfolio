@@ -1,8 +1,8 @@
-import { Fragment, type CSSProperties } from "react";
 import Link from "next/link";
 import SiteChrome from "@/components/SiteChrome";
 import ContactForm from "@/components/ContactForm";
 import CountUp from "@/components/CountUp";
+import SplitText from "@/components/SplitText";
 import { ProjectGroups } from "@/components/ProjectRow";
 import {
   getCertifications,
@@ -65,14 +65,8 @@ export default async function Home() {
             <span className={`status-dot${settings.available ? " on" : ""}`} aria-hidden="true" />
             {settings.status_line}
           </p>
-          <h1 aria-label={settings.headline}>
-            {settings.headline.split(/\s+/).map((word, i) => (
-              <Fragment key={i}>
-                <span className="word" aria-hidden="true" style={{ "--i": i } as CSSProperties}>
-                  {word}
-                </span>{" "}
-              </Fragment>
-            ))}
+          <h1>
+            <SplitText text={settings.headline} />
           </h1>
           <p className="hero-intro">{settings.intro}</p>
           <div className="hero-actions">
@@ -102,6 +96,21 @@ export default async function Home() {
           ) : null}
         </div>
       </section>
+
+      {settings.skills.length ? (
+        <div className="marquee" aria-hidden="true">
+          {[0, 1].map((copy) => (
+            <div className="marquee-track" key={copy}>
+              {settings.skills.map((sk) => (
+                <span key={sk}>
+                  {sk}
+                  <i>✦</i>
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      ) : null}
 
       {featured ? (
         <section className="section" aria-labelledby="featured-title">
@@ -147,7 +156,9 @@ export default async function Home() {
         <div className="wrap">
           <div className="section-head" data-reveal>
             <span className="label">Work</span>
-            <h2 id="work-title">Shipped storefronts and side builds</h2>
+            <h2 id="work-title">
+                <SplitText text="Shipped storefronts and side builds" />
+              </h2>
             <p>Client work comes through my role at Bevy Commerce. Rows with an arrow have a full write-up.</p>
           </div>
           {projects.length === 0 ? (
@@ -167,7 +178,9 @@ export default async function Home() {
           <div data-reveal>
             <div className="section-head">
               <span className="label">About</span>
-              <h2 id="about-title">{settings.role}</h2>
+              <h2 id="about-title">
+                <SplitText text={settings.role} />
+              </h2>
             </div>
             <div className="prose">
               {(aboutParas.length ? aboutParas : [settings.intro]).map((p, i) => (
@@ -216,7 +229,9 @@ export default async function Home() {
           <div className="wrap">
             <div className="section-head" data-reveal>
               <span className="label">Experience</span>
-              <h2 id="exp-title">Where I&apos;ve worked</h2>
+              <h2 id="exp-title">
+                <SplitText text="Where I've worked" />
+              </h2>
             </div>
             <ol className="timeline">
               {experience.map((e) => (
@@ -248,7 +263,9 @@ export default async function Home() {
           <div className="wrap">
             <div className="section-head" data-reveal>
               <span className="label">Writing</span>
-              <h2 id="writing-title">Notes from the work</h2>
+              <h2 id="writing-title">
+                <SplitText text="Notes from the work" />
+              </h2>
             </div>
             <ul className="register" data-reveal>
               {writing.map((w) => (
@@ -280,7 +297,9 @@ export default async function Home() {
           <div className="wrap">
             <div className="section-head" data-reveal>
               <span className="label">Testimonials</span>
-              <h2 id="testimonials-title">What people I&apos;ve worked with say</h2>
+              <h2 id="testimonials-title">
+                <SplitText text="What people I've worked with say" />
+              </h2>
             </div>
             <ul className="quotes">
               {testimonials.map((t) => (

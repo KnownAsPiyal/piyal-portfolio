@@ -3,6 +3,8 @@ import MeteorSky from "./MeteorSky";
 import Reveal from "./Reveal";
 import ThemeToggle from "./ThemeToggle";
 import Spotlight from "./Spotlight";
+import SmoothScroll from "./SmoothScroll";
+import Cursor from "./Cursor";
 import type { Settings } from "@/lib/types";
 
 export default function SiteChrome({ settings, children }: { settings: Settings; children: React.ReactNode }) {
@@ -12,11 +14,28 @@ export default function SiteChrome({ settings, children }: { settings: Settings;
       <a className="skip" href="#main">
         Skip to content
       </a>
+      {/* First-visit intro; the script in app/layout.tsx decides whether it plays */}
+      <div className="intro" aria-hidden="true">
+        <div className="intro-name">
+          {[...settings.name].map((ch, i) => (
+            <span key={i} style={{ "--i": i } as React.CSSProperties}>
+              {ch}
+            </span>
+          ))}
+        </div>
+        <div className="intro-bar" />
+        <div className="intro-count" />
+      </div>
       <div className="progress" aria-hidden="true" />
       <div className="aurora" aria-hidden="true">
         <span />
+        <i className="orbit" />
+        <i className="orbit orbit-2" />
       </div>
       <MeteorSky />
+      <div className="grain" aria-hidden="true" />
+      <Cursor />
+      <SmoothScroll />
       <Reveal />
       <Spotlight />
       <div className="page">
