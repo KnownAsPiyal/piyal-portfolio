@@ -16,6 +16,7 @@ export type Settings = {
   stats: Stat[];
   socials: Social[];
   availability: string;
+  banner?: string; // contact banner, one line per row; the last row is highlighted
 };
 
 export type Project = {

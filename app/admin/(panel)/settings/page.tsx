@@ -81,6 +81,11 @@ export default async function SettingsAdmin({ searchParams }: Props) {
           <h2>Contact</h2>
           <div className="grid">
             <label className="field full">
+              <span>Big banner above the contact form</span>
+              <textarea name="banner" rows={3} defaultValue={s.banner ?? ""} placeholder={"Have a project\nin mind?\nLet's talk."} />
+              <small>One line per row (2–3 short rows look best). The last row is highlighted. Leave empty for the default.</small>
+            </label>
+            <label className="field full">
               <span>Availability heading</span>
               <input type="text" name="availability" defaultValue={s.availability} />
             </label>

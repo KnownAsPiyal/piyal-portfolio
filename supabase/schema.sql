@@ -121,6 +121,9 @@ alter table public.experience add column if not exists end_date date;
 alter table public.projects add column if not exists start_date date;
 alter table public.projects add column if not exists end_date date;
 
+-- Contact banner text, edited in Admin > Settings
+alter table public.settings add column if not exists banner text not null default '';
+
 -- Recommendations from people you worked with
 create table if not exists public.testimonials (
   id uuid primary key default gen_random_uuid(),

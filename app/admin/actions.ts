@@ -105,13 +105,19 @@ export async function saveSettings(form: FormData) {
       location: str(form, "location"),
       resume_url: str(form, "resume_url"),
       availability: str(form, "availability"),
+      banner: str(form, "banner"),
       skills: csv(form, "skills"),
       stats: pairs(form, "stats", "value", "label"),
       socials: pairs(form, "socials", "label", "url"),
       updated_at: new Date().toISOString(),
     })
     .eq("id", 1);
-  if (error) back("/admin/settings", { error: error.message });
+  if (error)
+    back("/admin/settings", {
+      error: /banner/.test(error.message)
+        ? "The banner field doesn't exist yet. Run supabase/schema.sql again in Supabase's SQL Editor, then save."
+        : error.message,
+    });
   refreshSite();
   back("/admin/settings", { saved: "1" });
 }

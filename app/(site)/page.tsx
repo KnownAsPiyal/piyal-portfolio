@@ -38,6 +38,7 @@ export default async function Home() {
   const featured = projects.find((p) => p.featured);
   const client = projects.filter((p) => p.kind === "client");
   const listed = projects.filter((p) => p.id !== featured?.id);
+  const banner = (settings.banner?.trim() || "Have a project\nin mind?\nLet's talk.").split("\n").map((l) => l.trim()).filter(Boolean);
   const hasMore = ["client", "personal"].some((k) => listed.filter((p) => p.kind === k).length > HOME_ROWS);
 
   // Lets search engines show a proper profile card for your name
@@ -320,9 +321,11 @@ export default async function Home() {
       ) : null}
 
       <div className="kinetic" aria-hidden="true">
-        <span>Have a project</span>
-        <span>in mind?</span>
-        <span className="accent">Let&apos;s talk.</span>
+        {banner.map((line, i) => (
+          <span key={i} className={i === banner.length - 1 ? "accent" : undefined}>
+            {line}
+          </span>
+        ))}
       </div>
 
       <section className="section contact" id="contact" aria-labelledby="contact-title">
