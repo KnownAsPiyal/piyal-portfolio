@@ -70,6 +70,7 @@ export default function MeteorSky() {
 
     const draw = (t: number) => {
       ctx.clearRect(0, 0, w, h);
+      const light = document.documentElement.dataset.theme === "light";
       const scroll = window.scrollY;
       px += (pointerX - px) * 0.05;
       py += (pointerY - py) * 0.05;
@@ -83,7 +84,7 @@ export default function MeteorSky() {
         if (x < 0) x += w;
         const a = reduce ? 0.7 : 0.45 + 0.4 * Math.sin(t * 0.0012 + s.twinkle);
         ctx.globalAlpha = a * (0.45 + s.depth * 0.55);
-        ctx.fillStyle = "#dfe4ff";
+        ctx.fillStyle = light ? "#3a4066" : "#dfe4ff";
         ctx.beginPath();
         ctx.arc(x, y, s.r, 0, Math.PI * 2);
         ctx.fill();
@@ -92,7 +93,8 @@ export default function MeteorSky() {
 
       if (reduce) return;
 
-      ctx.globalCompositeOperation = "lighter";
+      // Additive bloom only works on a dark sky; on paper draw darker amber normally
+      ctx.globalCompositeOperation = light ? "source-over" : "lighter";
       for (let i = meteors.length - 1; i >= 0; i--) {
         const m = meteors[i];
         m.x += m.vx;
@@ -104,9 +106,10 @@ export default function MeteorSky() {
         const ty = m.y - (m.vy / speed) * m.len;
 
         const trail = ctx.createLinearGradient(m.x, m.y, tx, ty);
-        trail.addColorStop(0, `rgba(255, 214, 160, ${0.9 * fade})`);
-        trail.addColorStop(0.25, `rgba(244, 162, 89, ${0.6 * fade})`);
-        trail.addColorStop(1, "rgba(244, 162, 89, 0)");
+        const [head, tail] = light ? ["176, 90, 14", "214, 130, 50"] : ["255, 214, 160", "244, 162, 89"];
+        trail.addColorStop(0, `rgba(${head}, ${0.9 * fade})`);
+        trail.addColorStop(0.25, `rgba(${tail}, ${0.6 * fade})`);
+        trail.addColorStop(1, `rgba(${tail}, 0)`);
         ctx.strokeStyle = trail;
         ctx.lineWidth = 2.2;
         ctx.lineCap = "round";
@@ -117,13 +120,14 @@ export default function MeteorSky() {
 
         // Bloom: a soft halo plus a bright core
         const halo = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, 18);
-        halo.addColorStop(0, `rgba(255, 196, 130, ${0.55 * fade})`);
-        halo.addColorStop(1, "rgba(255, 196, 130, 0)");
+        const glow = light ? "214, 130, 50" : "255, 196, 130";
+        halo.addColorStop(0, `rgba(${glow}, ${(light ? 0.3 : 0.55) * fade})`);
+        halo.addColorStop(1, `rgba(${glow}, 0)`);
         ctx.fillStyle = halo;
         ctx.beginPath();
         ctx.arc(m.x, m.y, 18, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = `rgba(255, 246, 230, ${fade})`;
+        ctx.fillStyle = light ? `rgba(140, 66, 6, ${fade})` : `rgba(255, 246, 230, ${fade})`;
         ctx.beginPath();
         ctx.arc(m.x, m.y, 1.8, 0, Math.PI * 2);
         ctx.fill();
@@ -152,8 +156,12 @@ export default function MeteorSky() {
       if (!document.hidden && !reduce) raf = requestAnimationFrame(loop);
     };
 
+    // With reduced motion the sky is drawn once, so redraw it when the theme flips
+    const onTheme = () => reduce && draw(0);
+
     resize();
     window.addEventListener("resize", resize);
+    window.addEventListener("themechange", onTheme);
     if (!reduce) {
       window.addEventListener("pointermove", onPointer, { passive: true });
       document.addEventListener("visibilitychange", onVisibility);
@@ -162,6 +170,7 @@ export default function MeteorSky() {
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
+      window.removeEventListener("themechange", onTheme);
       window.removeEventListener("pointermove", onPointer);
       document.removeEventListener("visibilitychange", onVisibility);
     };

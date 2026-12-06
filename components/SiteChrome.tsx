@@ -1,6 +1,7 @@
 import Link from "next/link";
 import MeteorSky from "./MeteorSky";
 import Reveal from "./Reveal";
+import ThemeToggle from "./ThemeToggle";
 import type { Settings } from "@/lib/types";
 
 export default function SiteChrome({ settings, children }: { settings: Settings; children: React.ReactNode }) {
@@ -22,6 +23,7 @@ export default function SiteChrome({ settings, children }: { settings: Settings;
               <Link href="/#work">Work</Link>
               <Link href="/#about">About</Link>
               <Link href="/#contact">Contact</Link>
+              <ThemeToggle />
             </nav>
           </div>
         </header>
