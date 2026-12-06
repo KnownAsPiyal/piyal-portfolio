@@ -1318,7 +1318,7 @@ html[data-intro="play"] .intro::before {
   }
 }
 
-/* ---------- Orbits: tilted rings with a planet, counter-rotated so it stays round ---------- */
+/* ---------- Orbit: a tilted ring with a planet, counter-rotated so it stays round ---------- */
 .orbit {
   position: absolute;
   left: 50%;
@@ -1346,25 +1346,6 @@ html[data-intro="play"] .intro::before {
   animation: orbit-planet 140s linear infinite;
 }
 
-.orbit-2 {
-  top: 40%;
-  width: 80vmax;
-  height: 80vmax;
-  margin: -40vmax 0 0 -40vmax;
-  animation-duration: 95s;
-  animation-direction: reverse;
-}
-
-.orbit-2::after {
-  width: 5px;
-  height: 5px;
-  margin-top: -2.5px;
-  background: var(--text-muted);
-  box-shadow: none;
-  animation-duration: 95s;
-  animation-direction: reverse;
-}
-
 @keyframes orbit {
   from {
     transform: rotateX(74deg) rotate(0deg);
@@ -1382,28 +1363,46 @@ html[data-intro="play"] .intro::before {
   }
 }
 
-/* ---------- Film grain ---------- */
-.grain {
+/* ---------- Planet horizon: rises over the last quarter of the page (scroll-driven, hidden elsewhere) ---------- */
+.planet {
   position: fixed;
-  inset: -50%;
-  z-index: 50;
+  left: 50%;
+  bottom: 0;
+  z-index: 0;
+  width: max(180vw, 1400px);
+  aspect-ratio: 1;
+  margin-left: calc(max(180vw, 1400px) / -2);
+  border-radius: 50%;
   pointer-events: none;
-  opacity: 0.07;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation: grain 0.9s steps(6) infinite;
+  background: radial-gradient(circle at 50% 0%, #1d2344 0%, #0c0f1d 16%, #05060d 42%);
+  box-shadow:
+    0 0 0 1px rgba(255, 206, 150, 0.4),
+    0 -8px 40px rgba(244, 162, 89, 0.35),
+    0 -40px 160px rgba(118, 92, 220, 0.28),
+    inset 0 28px 70px -28px rgba(244, 162, 89, 0.5);
+  transform: translateY(100%);
 }
 
-:root[data-theme="light"] .grain {
-  opacity: 0.05;
+:root[data-theme="light"] .planet {
+  background: radial-gradient(circle at 50% 0%, #ffffff 0%, #f1ece2 20%, #e6dfd2 45%);
+  box-shadow:
+    0 0 0 1px rgba(160, 80, 11, 0.35),
+    0 -8px 40px rgba(244, 162, 89, 0.3),
+    inset 0 28px 70px -28px rgba(244, 162, 89, 0.35);
 }
 
-@keyframes grain {
-  0% { transform: translate(0, 0); }
-  20% { transform: translate(-3%, 2%); }
-  40% { transform: translate(2%, -4%); }
-  60% { transform: translate(-4%, 3%); }
-  80% { transform: translate(3%, 1%); }
-  100% { transform: translate(0, -2%); }
+@supports (animation-timeline: scroll()) {
+  .planet {
+    animation: planet-rise linear both;
+    animation-timeline: scroll(root);
+    animation-range: 72% 100%;
+  }
+}
+
+@keyframes planet-rise {
+  to {
+    transform: translateY(calc(100% - 32vh));
+  }
 }
 
 /* ---------- Cursor ring ---------- */
@@ -1533,7 +1532,7 @@ html.lenis {
 @media (prefers-reduced-motion: reduce) {
   .orbit,
   .orbit::after,
-  .grain,
+  .planet,
   .marquee-track,
   .hero .wrap {
     animation: none;

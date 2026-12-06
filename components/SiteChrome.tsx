@@ -30,10 +30,10 @@ export default function SiteChrome({ settings, children }: { settings: Settings;
       <div className="aurora" aria-hidden="true">
         <span />
         <i className="orbit" />
-        <i className="orbit orbit-2" />
       </div>
       <MeteorSky />
-      <div className="grain" aria-hidden="true" />
+      {/* Planet horizon that rises behind the last screen of the page */}
+      <div className="planet" aria-hidden="true" />
       <Cursor />
       <SmoothScroll />
       <Reveal />
