@@ -77,8 +77,8 @@ export default async function Home() {
               See the work
             </a>
             {settings.resume_url ? (
-              <a className="btn" href={settings.resume_url}>
-                Resume
+              <a className="btn" href={settings.resume_url} download>
+                Download CV
               </a>
             ) : null}
             {settings.email ? (

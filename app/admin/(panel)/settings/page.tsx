@@ -98,8 +98,23 @@ export default async function SettingsAdmin({ searchParams }: Props) {
               <input type="text" name="location" defaultValue={s.location} />
             </label>
             <label className="field full">
-              <span>Resume link</span>
-              <input type="url" name="resume_url" defaultValue={s.resume_url} placeholder="Google Drive or PDF link" />
+              <span>Upload CV (PDF, up to 4 MB)</span>
+              <input type="file" name="resume_file" accept="application/pdf,.pdf" />
+              <small>
+                Picking a file and saving replaces the current CV.{" "}
+                {s.resume_url ? (
+                  <a href={s.resume_url} target="_blank" rel="noopener noreferrer">
+                    Download the current one
+                  </a>
+                ) : (
+                  "No CV yet."
+                )}
+              </small>
+            </label>
+            <label className="field full">
+              <span>CV link</span>
+              <input type="url" name="resume_url" defaultValue={s.resume_url} placeholder="Filled in by the upload, or paste a Google Drive link" />
+              <small>Empty this and save to remove the CV button from the site.</small>
             </label>
             <label className="field full">
               <span>Social links</span>

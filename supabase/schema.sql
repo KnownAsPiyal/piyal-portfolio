@@ -194,6 +194,15 @@ create policy "messages anyone send" on public.messages for insert with check (
 drop policy if exists "messages admin manage" on public.messages;
 create policy "messages admin manage" on public.messages for all using (public.is_admin()) with check (public.is_admin());
 
+-- Public file storage for the CV. Anyone can download; only admins can upload, replace or delete
+insert into storage.buckets (id, name, public) values ('files', 'files', true) on conflict (id) do nothing;
+drop policy if exists "files admin read" on storage.objects;
+create policy "files admin read" on storage.objects for select to authenticated using (bucket_id = 'files' and public.is_admin());
+drop policy if exists "files admin upload" on storage.objects;
+create policy "files admin upload" on storage.objects for insert to authenticated with check (bucket_id = 'files' and public.is_admin());
+drop policy if exists "files admin delete" on storage.objects;
+create policy "files admin delete" on storage.objects for delete to authenticated using (bucket_id = 'files' and public.is_admin());
+
 -- Newer Supabase projects don't auto-grant API access; RLS policies above still decide what each role can do
 grant usage on schema public to anon, authenticated;
 grant select on all tables in schema public to anon, authenticated;

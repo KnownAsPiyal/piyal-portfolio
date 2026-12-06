@@ -89,8 +89,37 @@ export async function signOut() {
 
 /* Site text */
 
+const CV_MAX = 4 * 1024 * 1024;
+
+/** Uploads a new CV PDF and returns its public download link, or undefined when no file was picked. */
+async function uploadCv(supabase: Awaited<ReturnType<typeof requireAdmin>>, form: FormData) {
+  const file = form.get("resume_file");
+  if (!(file instanceof File) || file.size === 0) return undefined;
+  if (file.type !== "application/pdf" && !/\.pdf$/i.test(file.name)) back("/admin/settings", { error: "The CV must be a PDF." });
+  if (file.size > CV_MAX) back("/admin/settings", { error: "The CV must be 4 MB or smaller." });
+
+  // A new path each time, so visitors never get an old copy from the CDN cache
+  const path = `cv/${Date.now()}.pdf`;
+  const bucket = supabase.storage.from("files");
+  const { error } = await bucket.upload(path, file, { contentType: "application/pdf" });
+  if (error) {
+    back("/admin/settings", {
+      error: /bucket not found/i.test(error.message)
+        ? "File storage isn't set up yet. Run supabase/schema.sql again in Supabase's SQL Editor, then upload."
+        : `CV upload failed: ${error.message}`,
+    });
+  }
+  const { data: old } = await bucket.list("cv");
+  const stale = (old ?? []).map((o) => `cv/${o.name}`).filter((p) => p !== path);
+  if (stale.length) await bucket.remove(stale);
+
+  const name = slugify(str(form, "name") || "cv").replace(/(^|-)([a-z])/g, (_, d, c) => d + c.toUpperCase());
+  return bucket.getPublicUrl(path, { download: `${name}-CV.pdf` }).data.publicUrl;
+}
+
 export async function saveSettings(form: FormData) {
   const supabase = await requireAdmin();
+  const cv = await uploadCv(supabase, form);
   const { error } = await supabase
     .from("settings")
     .update({
@@ -103,7 +132,7 @@ export async function saveSettings(form: FormData) {
       about: str(form, "about"),
       email: str(form, "email"),
       location: str(form, "location"),
-      resume_url: str(form, "resume_url"),
+      resume_url: cv ?? str(form, "resume_url"),
       availability: str(form, "availability"),
       banner: str(form, "banner"),
       skills: csv(form, "skills"),
