@@ -1,3 +1,4 @@
+import Roll from "@/components/Roll";
 import Link from "next/link";
 import SiteChrome from "@/components/SiteChrome";
 import ContactForm from "@/components/ContactForm";
@@ -77,16 +78,16 @@ export default async function Home() {
           <p className="hero-intro">{settings.intro}</p>
           <div className="hero-actions">
             <a className="btn btn-primary" href="#work">
-              See the work
+              <Roll>See the work</Roll>
             </a>
             {settings.resume_url ? (
               <a className="btn" href={settings.resume_url} download>
-                Download CV
+                <Roll>Download CV</Roll>
               </a>
             ) : null}
             {settings.email ? (
               <a className="btn" href={`mailto:${settings.email}`}>
-                Email me
+                <Roll>Email me</Roll>
               </a>
             ) : null}
           </div>
@@ -137,7 +138,7 @@ export default async function Home() {
                 ) : null}
                 {hasCaseStudy(featured) ? (
                   <Link className="btn btn-primary" href={`/work/${featured.slug}`}>
-                    Read how it works
+                    <Roll>Read how it works</Roll>
                   </Link>
                 ) : null}
               </div>
@@ -173,7 +174,7 @@ export default async function Home() {
           <ProjectGroups projects={listed} limit={HOME_ROWS} />
           {hasMore ? (
             <Link className="btn" href="/work" style={{ marginTop: 32 }}>
-              See all {projects.length} projects
+              <Roll>{`See all ${projects.length} projects`}</Roll>
             </Link>
           ) : null}
         </div>
@@ -346,7 +347,7 @@ export default async function Home() {
             <div className="socials">
               {settings.socials.map((s) => (
                 <a key={s.url} className="btn" href={s.url} target="_blank" rel="noopener noreferrer">
-                  {s.label}
+                  <Roll>{s.label}</Roll>
                 </a>
               ))}
             </div>

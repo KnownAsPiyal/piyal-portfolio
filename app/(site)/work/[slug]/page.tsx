@@ -1,3 +1,4 @@
+import Roll from "@/components/Roll";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -154,12 +155,12 @@ export default async function CaseStudy({ params }: Props) {
             <div className="case-links">
               {project.live_url ? (
                 <a className="btn btn-primary" href={project.live_url} target="_blank" rel="noopener noreferrer">
-                  Visit the site
+                  <Roll>Visit the site</Roll>
                 </a>
               ) : null}
               {project.repo_url ? (
                 <a className="btn" href={project.repo_url} target="_blank" rel="noopener noreferrer">
-                  Source code
+                  <Roll>Source code</Roll>
                 </a>
               ) : null}
             </div>

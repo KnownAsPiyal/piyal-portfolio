@@ -5,6 +5,8 @@ import ThemeToggle from "./ThemeToggle";
 import Spotlight from "./Spotlight";
 import SmoothScroll from "./SmoothScroll";
 import Cursor from "./Cursor";
+import Roll from "./Roll";
+import LocalTime from "./LocalTime";
 import type { Settings } from "@/lib/types";
 
 export default function SiteChrome({ settings, children }: { settings: Settings; children: React.ReactNode }) {
@@ -44,10 +46,11 @@ export default function SiteChrome({ settings, children }: { settings: Settings;
             <Link className="brand" href="/">
               {settings.name}
             </Link>
+            <LocalTime />
             <nav className="nav" aria-label="Main">
-              <Link href="/work">Work</Link>
-              <Link className="nav-about" href="/#about">About</Link>
-              <Link href="/#contact">Contact</Link>
+              <Link href="/work"><Roll>Work</Roll></Link>
+              <Link className="nav-about" href="/#about"><Roll>About</Roll></Link>
+              <Link href="/#contact"><Roll>Contact</Roll></Link>
               <Link className="icon-link" href="/search" aria-label="Search">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                   <circle cx="11" cy="11" r="7" />
@@ -65,6 +68,14 @@ export default function SiteChrome({ settings, children }: { settings: Settings;
               © {year} {settings.name}
             </span>
             <span>{settings.location}</span>
+          </div>
+          {/* Oversized name that rises letter by letter at the very end of the page */}
+          <div className="wordmark" aria-hidden="true">
+            {[...settings.name].map((ch, i) => (
+              <span key={i} style={{ "--i": i } as React.CSSProperties}>
+                {ch}
+              </span>
+            ))}
           </div>
         </footer>
       </div>
