@@ -27,15 +27,17 @@ export default function Spotlight() {
       if (btn !== pulled) release();
       if (btn) {
         const b = btn.getBoundingClientRect();
+        const z = b.width / btn.offsetWidth || 1; // big monitors zoom the page; CSS px inside are z screen px
         pulled = btn;
-        btn.style.setProperty("--tx", `${(e.clientX - b.left - b.width / 2) * MAGNET}px`);
-        btn.style.setProperty("--ty", `${(e.clientY - b.top - b.height / 2) * MAGNET}px`);
+        btn.style.setProperty("--tx", `${((e.clientX - b.left - b.width / 2) * MAGNET) / z}px`);
+        btn.style.setProperty("--ty", `${((e.clientY - b.top - b.height / 2) * MAGNET) / z}px`);
       }
       const card = (e.target as Element).closest?.<HTMLElement>(CARDS);
       if (!card) return;
       const r = card.getBoundingClientRect();
-      const x = e.clientX - r.left;
-      const y = e.clientY - r.top;
+      const z = r.width / card.offsetWidth || 1;
+      const x = (e.clientX - r.left) / z;
+      const y = (e.clientY - r.top) / z;
       card.style.setProperty("--mx", `${x}px`);
       card.style.setProperty("--my", `${y}px`);
     };

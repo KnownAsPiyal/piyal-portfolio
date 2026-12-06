@@ -179,6 +179,8 @@ p {
 .page {
   position: relative;
   z-index: 1;
+  /* Safety net: nothing decorative may ever cause sideways scrolling ("clip" keeps the sticky header working) */
+  overflow-x: clip;
 }
 
 .wrap {
@@ -284,7 +286,8 @@ p {
 
 /* Hero */
 .hero {
-  min-height: calc(100svh - 61px);
+  /* Divided by the big-monitor zoom so the hero still fills exactly one screen */
+  min-height: calc(100svh / var(--zoom, 1) - 61px);
   display: flex;
   align-items: center;
   padding-block: var(--s9);
@@ -615,7 +618,8 @@ a.row {
   display: inline-block;
   margin-top: var(--s5);
   font-family: var(--font-display);
-  font-size: clamp(28px, 5vw, 56px);
+  /* Small enough on a 320px phone that a typical address fits on one line */
+  font-size: clamp(18px, 6.5vw, 56px);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
   text-decoration-color: var(--accent);
@@ -654,6 +658,8 @@ a.row {
 
 .crumbs a {
   text-decoration: none;
+  /* Comfortable tap target on phones */
+  padding-block: 6px;
 }
 
 .case-head {
@@ -1612,7 +1618,9 @@ html:not(.reveal-ready) .hl {
   transform: translateY(-50%);
   font-size: 14px;
   color: var(--text-muted);
-  white-space: nowrap;
+  /* Right-column labels start at ~55%, so long ones wrap instead of running off small phones */
+  max-width: 44%;
+  line-height: 1.3;
   transition: color 300ms var(--ease-out);
 }
 
@@ -1671,13 +1679,14 @@ html:not(.reveal-ready) .hl {
   pointer-events: none;
 }
 
+/* 30px outside the card, or less when the side margin is narrower (tablets, phones) so they never leave the screen */
 .frame::before {
-  left: -30px;
+  left: calc(-1 * min(30px, (100vw - 100%) / 2 - 12px));
   border-right: 0;
 }
 
 .frame::after {
-  right: -30px;
+  right: calc(-1 * min(30px, (100vw - 100%) / 2 - 12px));
   border-left: 0;
 }
 
@@ -2017,4 +2026,16 @@ body:has(.admin, .login)::after {
   .roll > span {
     transition: none;
   }
+}
+
+/* ---------- Big monitors: scale the content up instead of leaving a small column in a sea of space.
+   Only .page: the fixed sky, cursor and intro stay unzoomed so pointer maths stays 1:1 ---------- */
+@media (min-width: 1800px) {
+  .page { zoom: 1.2; --zoom: 1.2; }
+}
+@media (min-width: 2200px) {
+  .page { zoom: 1.45; --zoom: 1.45; }
+}
+@media (min-width: 2800px) {
+  .page { zoom: 1.8; --zoom: 1.8; }
 }
