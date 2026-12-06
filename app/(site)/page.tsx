@@ -320,7 +320,7 @@ export default async function Home() {
       ) : null}
 
       <div className="kinetic" aria-hidden="true">
-        <span>Have a theme</span>
+        <span>Have a project</span>
         <span>in mind?</span>
         <span className="accent">Let&apos;s talk.</span>
       </div>
