@@ -20,9 +20,15 @@ export default function SiteChrome({ settings, children }: { settings: Settings;
               {settings.name}
             </Link>
             <nav className="nav" aria-label="Main">
-              <Link href="/#work">Work</Link>
+              <Link href="/work">Work</Link>
               <Link href="/#about">About</Link>
               <Link href="/#contact">Contact</Link>
+              <Link className="icon-link" href="/search" aria-label="Search">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-3.5-3.5" />
+                </svg>
+              </Link>
               <ThemeToggle />
             </nav>
           </div>

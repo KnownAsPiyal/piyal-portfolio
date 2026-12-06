@@ -1,63 +1,52 @@
 import Link from "next/link";
 import SiteChrome from "@/components/SiteChrome";
-import { getExperience, getProjects, getSettings, hasCaseStudy } from "@/lib/content";
-import { displayClient, type Project } from "@/lib/types";
+import ContactForm from "@/components/ContactForm";
+import { ProjectGroups } from "@/components/ProjectRow";
+import {
+  getCertifications,
+  getExperience,
+  getProjects,
+  getSettings,
+  getTestimonials,
+  getWriting,
+  hasCaseStudy,
+} from "@/lib/content";
+import { SITE_URL } from "@/lib/site";
 
 // Cached; the admin calls revalidatePath on every save, so edits show right away.
 export const revalidate = 3600;
 
-function Arrow() {
-  return (
-    <svg className="row-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
+const HOME_ROWS = 6;
 
-function Row({ p }: { p: Project }) {
-  const client = displayClient(p);
-  const inner = (
-    <>
-      <div className="row-title">
-        {p.title}
-        {client && client !== p.title ? <span className="row-client">{client}</span> : null}
-      </div>
-      <p className="row-summary">{p.summary}</p>
-      <div className="row-meta">
-        {p.status ? <span className="badge">{p.status}</span> : null}
-        {p.stack.slice(0, 3).map((s) => (
-          <span key={s} className="chip">
-            {s}
-          </span>
-        ))}
-        {p.stack.length > 3 ? (
-          <span className="chip" title={p.stack.slice(3).join(", ")}>
-            +{p.stack.length - 3}
-            <span className="sr-only"> more: {p.stack.slice(3).join(", ")}</span>
-          </span>
-        ) : null}
-        {hasCaseStudy(p) ? <Arrow /> : null}
-      </div>
-    </>
-  );
-  return (
-    <li>
-      {hasCaseStudy(p) ? (
-        <Link className="row" href={`/work/${p.slug}`} aria-label={`${p.title}: read the case study`}>
-          {inner}
-        </Link>
-      ) : (
-        <div className="row">{inner}</div>
-      )}
-    </li>
-  );
+function formatDate(d: string | null) {
+  return d ? new Date(d + "T00:00:00").toLocaleDateString("en-GB", { month: "short", year: "numeric" }) : "";
 }
 
 export default async function Home() {
-  const [settings, projects, experience] = await Promise.all([getSettings(), getProjects(), getExperience()]);
+  const [settings, projects, experience, testimonials, certifications, writing] = await Promise.all([
+    getSettings(),
+    getProjects(),
+    getExperience(),
+    getTestimonials(),
+    getCertifications(),
+    getWriting(),
+  ]);
   const featured = projects.find((p) => p.featured);
   const client = projects.filter((p) => p.kind === "client");
-  const personal = projects.filter((p) => p.kind === "personal" && p.id !== featured?.id);
+  const listed = projects.filter((p) => p.id !== featured?.id);
+  const hasMore = ["client", "personal"].some((k) => listed.filter((p) => p.kind === k).length > HOME_ROWS);
+
+  // Lets search engines show a proper profile card for your name
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: settings.name,
+    jobTitle: settings.role,
+    url: SITE_URL,
+    sameAs: settings.socials.map((s) => s.url),
+    knowsAbout: settings.skills,
+    ...(settings.location ? { homeLocation: { "@type": "Place", name: settings.location } } : {}),
+  };
   const aboutParas = settings.about.split(/\n\s*\n/).filter(Boolean);
 
   const stats = [
@@ -67,6 +56,7 @@ export default async function Home() {
 
   return (
     <SiteChrome settings={settings}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <section className="hero">
         <div className="wrap">
           <p className="status">
@@ -153,29 +143,11 @@ export default async function Home() {
           {projects.length === 0 ? (
             <p className="empty">No published projects yet. Add one from the admin.</p>
           ) : null}
-          {client.length ? (
-            <div className="register-group" data-reveal>
-              <h3>
-                Client work <span aria-hidden="true">·</span> {client.length}
-              </h3>
-              <ul className="register">
-                {client.map((p) => (
-                  <Row key={p.id} p={p} />
-                ))}
-              </ul>
-            </div>
-          ) : null}
-          {personal.length ? (
-            <div className="register-group" data-reveal>
-              <h3>
-                Own projects <span aria-hidden="true">·</span> {personal.length}
-              </h3>
-              <ul className="register">
-                {personal.map((p) => (
-                  <Row key={p.id} p={p} />
-                ))}
-              </ul>
-            </div>
+          <ProjectGroups projects={listed} limit={HOME_ROWS} />
+          {hasMore ? (
+            <Link className="btn" href="/work" style={{ marginTop: 32 }}>
+              See all {projects.length} projects
+            </Link>
           ) : null}
         </div>
       </section>
@@ -203,6 +175,27 @@ export default async function Home() {
                   </li>
                 ))}
               </ul>
+              {certifications.length ? (
+                <>
+                  <span className="label" style={{ display: "block", marginTop: 40 }}>
+                    Certifications
+                  </span>
+                  <ul className="certs">
+                    {certifications.map((c) => (
+                      <li key={c.id}>
+                        {c.url ? (
+                          <a href={c.url} target="_blank" rel="noopener noreferrer">
+                            {c.title}
+                          </a>
+                        ) : (
+                          c.title
+                        )}
+                        <span>{[c.issuer, c.issued].filter(Boolean).join(" · ")}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
             </div>
           ) : null}
         </div>
@@ -240,6 +233,67 @@ export default async function Home() {
         </section>
       ) : null}
 
+      {writing.length ? (
+        <section className="section" id="writing" aria-labelledby="writing-title">
+          <div className="wrap">
+            <div className="section-head" data-reveal>
+              <span className="label">Writing</span>
+              <h2 id="writing-title">Notes from the work</h2>
+            </div>
+            <ul className="register" data-reveal>
+              {writing.map((w) => (
+                <li key={w.id}>
+                  <a className="row" href={w.url} target="_blank" rel="noopener noreferrer">
+                    <div className="row-title">
+                      {w.title}
+                      <span className="row-client">{[w.source, formatDate(w.published_on)].filter(Boolean).join(" · ")}</span>
+                    </div>
+                    <p className="row-summary">{w.summary}</p>
+                    <div className="row-meta">
+                      {w.tags.slice(0, 3).map((t) => (
+                        <span key={t} className="chip">
+                          {t}
+                        </span>
+                      ))}
+                      <span className="sr-only">(opens in a new tab)</span>
+                    </div>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
+
+      {testimonials.length ? (
+        <section className="section" id="testimonials" aria-labelledby="testimonials-title">
+          <div className="wrap">
+            <div className="section-head" data-reveal>
+              <span className="label">Testimonials</span>
+              <h2 id="testimonials-title">What people I&apos;ve worked with say</h2>
+            </div>
+            <ul className="quotes">
+              {testimonials.map((t) => (
+                <li key={t.id} data-reveal>
+                  <figure>
+                    <blockquote>{t.quote}</blockquote>
+                    <figcaption>
+                      <strong>{t.name}</strong>
+                      <span>{[t.role, t.relation].filter(Boolean).join(" · ")}</span>
+                      {t.url ? (
+                        <a href={t.url} target="_blank" rel="noopener noreferrer">
+                          Read the original<span className="sr-only"> recommendation from {t.name}</span>
+                        </a>
+                      ) : null}
+                    </figcaption>
+                  </figure>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
+
       <section className="section contact" id="contact" aria-labelledby="contact-title">
         <div className="wrap" data-reveal>
           <span className="label">Contact</span>
@@ -260,6 +314,7 @@ export default async function Home() {
               ))}
             </div>
           ) : null}
+          <ContactForm />
         </div>
       </section>
     </SiteChrome>

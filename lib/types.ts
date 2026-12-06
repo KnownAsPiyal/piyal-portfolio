@@ -56,6 +56,43 @@ export type Experience = {
   sort_order: number;
 };
 
+export type Testimonial = {
+  id: string;
+  quote: string;
+  name: string;
+  role: string;
+  relation: string;
+  url: string;
+  sort_order: number;
+};
+
+export type Certification = {
+  id: string;
+  title: string;
+  issuer: string;
+  issued: string;
+  url: string;
+  sort_order: number;
+};
+
+export type Writing = {
+  id: string;
+  title: string;
+  url: string;
+  source: string;
+  published_on: string | null;
+  summary: string;
+  tags: string[];
+};
+
+export type Message = {
+  id: string;
+  name: string;
+  email: string;
+  body: string;
+  created_at: string;
+};
+
 export const defaultSettings: Settings = {
   name: "Your name",
   role: "Software Engineer",

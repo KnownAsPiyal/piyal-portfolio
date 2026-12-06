@@ -6,12 +6,17 @@ import "@fontsource/ibm-plex-sans/500.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "./globals.css";
 import { getSettings } from "@/lib/content";
+import { SITE_URL } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings();
+  const title = `${s.name} · ${s.role}`;
   return {
-    title: { default: `${s.name} · ${s.role}`, template: `%s · ${s.name}` },
+    metadataBase: new URL(SITE_URL),
+    title: { default: title, template: `%s · ${s.name}` },
     description: s.intro,
+    openGraph: { type: "website", siteName: s.name, title, description: s.intro },
+    twitter: { card: "summary_large_image", title, description: s.intro },
   };
 }
 

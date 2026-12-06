@@ -56,7 +56,7 @@ export default async function CaseStudy({ params }: Props) {
         <nav className="crumbs" aria-label="Breadcrumb">
           <Link href="/">Home</Link>
           <span aria-hidden="true">/</span>
-          <Link href="/#work">Work</Link>
+          <Link href="/work">Work</Link>
           <span aria-hidden="true">/</span>
           <span aria-current="page">{project.title}</span>
         </nav>

@@ -1,10 +1,18 @@
 import { createClient } from "@supabase/supabase-js";
 import { hasSupabase, SUPABASE_KEY, SUPABASE_URL } from "./supabase/env";
-import { defaultSettings, type Experience, type Project, type Settings } from "./types";
+import {
+  defaultSettings,
+  type Certification,
+  type Experience,
+  type Project,
+  type Settings,
+  type Testimonial,
+  type Writing,
+} from "./types";
 import { demoExperience, demoProjects, demoSettings } from "./demo";
 
 // Public reads use a cookie-less client so pages can be cached and rebuilt on save.
-function publicClient() {
+export function publicClient() {
   return createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
@@ -62,6 +70,21 @@ export async function getExperience(): Promise<Experience[]> {
     return [];
   }
 }
+
+// Tables added after the first release: until schema.sql is re-run they error, and the sections just stay hidden.
+async function list<T>(table: string, order: string, ascending = true): Promise<T[]> {
+  if (!hasSupabase) return [];
+  try {
+    const { data } = await publicClient().from(table).select("*").order(order, { ascending, nullsFirst: false });
+    return (data as T[]) ?? [];
+  } catch {
+    return [];
+  }
+}
+
+export const getTestimonials = () => list<Testimonial>("testimonials", "sort_order");
+export const getCertifications = () => list<Certification>("certifications", "sort_order");
+export const getWriting = () => list<Writing>("writing", "published_on", false);
 
 /** A project has a detail page when there's more to say than the one-line summary. */
 export function hasCaseStudy(p: Project) {

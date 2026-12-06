@@ -115,9 +115,80 @@ drop policy if exists "heartbeat read" on public.heartbeat;
 create policy "heartbeat read" on public.heartbeat for select using (true);
 insert into public.heartbeat (id) values (1) on conflict do nothing;
 
+-- Recommendations from people you worked with
+create table if not exists public.testimonials (
+  id uuid primary key default gen_random_uuid(),
+  quote text not null,
+  name text not null,
+  role text not null default '',       -- their role and company
+  relation text not null default '',   -- e.g. "Managed me at Bevy Commerce"
+  url text not null default '',        -- link to the original, e.g. LinkedIn
+  sort_order int not null default 100
+);
+
+create table if not exists public.certifications (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  issuer text not null default '',
+  issued text not null default '',     -- free text, e.g. "Mar 2025"
+  url text not null default '',
+  sort_order int not null default 100
+);
+
+-- Articles and posts published elsewhere (LinkedIn, Medium, dev.to)
+create table if not exists public.writing (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  url text not null,
+  source text not null default '',
+  published_on date,
+  summary text not null default '',
+  tags text[] not null default '{}'
+);
+
+-- Contact form inbox: anyone may send, only admins may read
+create table if not exists public.messages (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  email text not null,
+  body text not null,
+  created_at timestamptz not null default now()
+);
+
+alter table public.testimonials enable row level security;
+alter table public.certifications enable row level security;
+alter table public.writing enable row level security;
+alter table public.messages enable row level security;
+
+drop policy if exists "testimonials public read" on public.testimonials;
+create policy "testimonials public read" on public.testimonials for select using (true);
+drop policy if exists "testimonials admin write" on public.testimonials;
+create policy "testimonials admin write" on public.testimonials for all using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "certifications public read" on public.certifications;
+create policy "certifications public read" on public.certifications for select using (true);
+drop policy if exists "certifications admin write" on public.certifications;
+create policy "certifications admin write" on public.certifications for all using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "writing public read" on public.writing;
+create policy "writing public read" on public.writing for select using (true);
+drop policy if exists "writing admin write" on public.writing;
+create policy "writing admin write" on public.writing for all using (public.is_admin()) with check (public.is_admin());
+
+-- Size limits are enforced here too, so the API can't be used to dump huge rows
+drop policy if exists "messages anyone send" on public.messages;
+create policy "messages anyone send" on public.messages for insert with check (
+  char_length(name) between 1 and 200
+  and char_length(email) between 3 and 320
+  and char_length(body) between 1 and 5000
+);
+drop policy if exists "messages admin manage" on public.messages;
+create policy "messages admin manage" on public.messages for all using (public.is_admin()) with check (public.is_admin());
+
 -- Newer Supabase projects don't auto-grant API access; RLS policies above still decide what each role can do
 grant usage on schema public to anon, authenticated;
 grant select on all tables in schema public to anon, authenticated;
 grant insert, update, delete on all tables in schema public to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
 grant execute on function public.is_admin() to anon, authenticated;
+grant insert on public.messages to anon;

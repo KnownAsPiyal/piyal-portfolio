@@ -11,6 +11,7 @@
   --accent: #f4a259;
   --accent-ink: #1c1206;
   --ok: #8fd3a8;
+  --danger: #f08a7e;
 
   --font-display: "Fraunces Variable", "Iowan Old Style", Georgia, serif;
   --font-body: "IBM Plex Sans", "Segoe UI", sans-serif;
@@ -55,6 +56,7 @@
   --accent: #a0500b;
   --accent-ink: #ffffff;
   --ok: #2f8a55;
+  --danger: #b3261e;
   --shadow: 0 1px 2px rgba(26, 29, 43, 0.06), 0 12px 32px -12px rgba(26, 29, 43, 0.18);
 }
 
@@ -768,6 +770,179 @@ a.row {
   }
 }
 
+/* Header icon link (search) */
+.nav a.icon-link {
+  width: 44px;
+  justify-content: center;
+  padding: 0;
+}
+
+.page-title {
+  font-size: clamp(36px, 5vw, 56px);
+}
+
+/* Certifications */
+.certs {
+  list-style: none;
+  margin: var(--s4) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s3);
+}
+
+.certs li {
+  display: grid;
+  gap: 2px;
+}
+
+.certs span {
+  font-size: 14px;
+  color: var(--text-faint);
+}
+
+/* Testimonials */
+.quotes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: var(--s5);
+}
+
+.quotes figure {
+  margin: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--s5);
+  padding: var(--s5);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--bg-raised) 75%, transparent);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.quotes blockquote {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+.quotes blockquote::before {
+  content: "“";
+  color: var(--accent);
+}
+
+.quotes blockquote::after {
+  content: "”";
+  color: var(--accent);
+}
+
+.quotes figcaption {
+  display: grid;
+  gap: 2px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.quotes figcaption strong {
+  color: var(--text);
+  font-weight: 500;
+  font-size: 16px;
+}
+
+.quotes figcaption a {
+  margin-top: var(--s2);
+  color: var(--text-muted);
+}
+
+/* Contact form and search box */
+.contact-form {
+  margin-top: var(--s7);
+  max-width: 640px;
+  display: grid;
+  gap: var(--s4);
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s4);
+}
+
+.contact-form label {
+  display: grid;
+  gap: var(--s2);
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.contact-form input,
+.contact-form textarea,
+.search-form input {
+  font: 16px/1.5 var(--font-body);
+  color: var(--text);
+  background: color-mix(in srgb, var(--bg-raised) 85%, transparent);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: var(--s3) var(--s4);
+  min-height: 48px;
+}
+
+.contact-form textarea {
+  resize: vertical;
+}
+
+.contact-form input:focus-visible,
+.contact-form textarea:focus-visible,
+.search-form input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.contact-form .btn {
+  justify-self: start;
+}
+
+.contact-form .hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+}
+
+.form-error {
+  margin: 0;
+  color: var(--danger);
+}
+
+.form-done {
+  margin-top: var(--s7);
+  padding: var(--s5);
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  max-width: 640px;
+}
+
+.search-form {
+  display: flex;
+  gap: var(--s3);
+  max-width: 640px;
+  margin-bottom: var(--s6);
+}
+
+.search-form input {
+  flex: 1;
+  min-width: 0;
+}
+
+.search-count {
+  color: var(--text-muted);
+  margin-bottom: var(--s6);
+}
+
 @media (max-width: 900px) {
   .feature,
   .about {
@@ -797,6 +972,16 @@ a.row {
   }
   .nav a {
     padding: var(--s2);
+  }
+  .nav a.icon-link,
+  .theme-toggle {
+    width: 36px;
+  }
+  .brand {
+    font-size: 20px;
+  }
+  .form-row {
+    grid-template-columns: 1fr;
   }
   .section {
     padding-block: var(--s8);

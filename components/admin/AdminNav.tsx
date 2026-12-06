@@ -7,6 +7,10 @@ const links = [
   { href: "/admin", label: "Projects" },
   { href: "/admin/settings", label: "Site text" },
   { href: "/admin/experience", label: "Experience" },
+  { href: "/admin/testimonials", label: "Testimonials" },
+  { href: "/admin/certifications", label: "Certifications" },
+  { href: "/admin/writing", label: "Writing" },
+  { href: "/admin/messages", label: "Messages" },
 ];
 
 export default function AdminNav() {

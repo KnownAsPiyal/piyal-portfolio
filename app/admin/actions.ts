@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/server";
+import { lists } from "@/lib/lists";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const bool = (f: FormData, k: string) => f.get(k) === "on";
@@ -199,4 +200,52 @@ export async function deleteExperience(form: FormData) {
   await supabase.from("experience").delete().eq("id", str(form, "id"));
   refreshSite();
   back("/admin/experience", { deleted: str(form, "company") });
+}
+
+/* Generic lists: testimonials, certifications, writing (see lib/lists.ts) */
+
+function listFrom(form: FormData) {
+  const table = str(form, "_table");
+  // The table name comes from the form, so it must be one we know
+  const config = Object.hasOwn(lists, table) ? lists[table] : null;
+  if (!config) back("/admin", { error: "Unknown list." });
+  return { table, config };
+}
+
+export async function saveItem(form: FormData) {
+  const supabase = await requireAdmin();
+  const { table, config } = listFrom(form);
+  const id = str(form, "id");
+  const row: Record<string, unknown> = {};
+  for (const f of config.fields) {
+    if (f.required && !str(form, f.name)) back(`/admin/${table}`, { error: `${f.label} is required.` });
+    if (f.type === "csv") row[f.name] = csv(form, f.name);
+    else if (f.type === "number") row[f.name] = Number(str(form, f.name)) || 100;
+    else if (f.type === "date") row[f.name] = str(form, f.name) || null;
+    else row[f.name] = str(form, f.name);
+  }
+  const { error } = id
+    ? await supabase.from(table).update(row).eq("id", id)
+    : await supabase.from(table).insert(row);
+  if (error) back(`/admin/${table}`, { error: error.message });
+  refreshSite();
+  back(`/admin/${table}`, { saved: String(row[config.labelField]) });
+}
+
+export async function deleteItem(form: FormData) {
+  const supabase = await requireAdmin();
+  const { table } = listFrom(form);
+  const { error } = await supabase.from(table).delete().eq("id", str(form, "id"));
+  if (error) back(`/admin/${table}`, { error: error.message });
+  refreshSite();
+  back(`/admin/${table}`, { deleted: str(form, "label") });
+}
+
+/* Contact form inbox */
+
+export async function deleteMessage(form: FormData) {
+  const supabase = await requireAdmin();
+  const { error } = await supabase.from("messages").delete().eq("id", str(form, "id"));
+  if (error) back("/admin/messages", { error: error.message });
+  back("/admin/messages", { deleted: `message from ${str(form, "name")}` });
 }
