@@ -1496,17 +1496,6 @@ html[data-intro="play"] .intro::before {
   }
 }
 
-/* ---------- 3D tilt on big cards (Spotlight.tsx sets --rx/--ry and .tilting) ---------- */
-.quotes figure {
-  transition: transform 500ms var(--ease-out);
-}
-
-.tilting,
-.reveal-ready [data-reveal].is-in.tilting {
-  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.01);
-  transition: transform 120ms linear;
-}
-
 /* ---------- Hero recedes as you scroll past it ---------- */
 @supports (animation-timeline: view()) {
   .hero .wrap {
