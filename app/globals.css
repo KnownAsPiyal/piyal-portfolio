@@ -1546,6 +1546,286 @@ html.lenis {
   }
 }
 
+/* ---------- About: words brighten as they scroll past; your skills get a highlighter swipe ---------- */
+.hl {
+  color: var(--text);
+  background: linear-gradient(color-mix(in srgb, var(--accent) 32%, transparent), color-mix(in srgb, var(--accent) 32%, transparent)) no-repeat 0 88% / 0% 42%;
+  border-radius: 2px;
+  padding: 0 2px;
+  transition: background-size 900ms cubic-bezier(0.65, 0, 0.35, 1) 300ms;
+}
+
+.is-in .hl,
+html:not(.reveal-ready) .hl {
+  background-size: 100% 42%;
+}
+
+@supports (animation-timeline: view()) {
+  .lit .lw {
+    animation: lit linear both;
+    animation-timeline: view();
+    animation-range: cover 15% cover 38%;
+  }
+}
+
+@keyframes lit {
+  from {
+    color: color-mix(in srgb, var(--text) 22%, transparent);
+  }
+  to {
+    color: var(--text);
+  }
+}
+
+/* ---------- Skills constellation ---------- */
+.constellation {
+  position: relative;
+  margin-top: var(--s4);
+}
+
+.constellation svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.constellation line {
+  stroke: color-mix(in srgb, var(--text) 22%, transparent);
+  /* viewBox units: ~1px at the usual column width (non-scaling-stroke breaks the pathLength dash trick) */
+  stroke-width: 0.22;
+  /* Dash a bit longer than the line (pathLength = 1) so rounding never leaves a gap */
+  stroke-dasharray: 1.2;
+  stroke-dashoffset: 0;
+}
+
+.reveal-ready [data-reveal] .constellation line {
+  stroke-dashoffset: 1.2;
+  transition: stroke-dashoffset 1200ms cubic-bezier(0.65, 0, 0.35, 1);
+  transition-delay: calc(200ms + var(--i) * 70ms);
+}
+
+.reveal-ready [data-reveal].is-in .constellation line {
+  stroke-dashoffset: 0;
+}
+
+.constellation ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.constellation li {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transform: translateY(-50%);
+  font-size: 14px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  transition: color 300ms var(--ease-out);
+}
+
+.reveal-ready [data-reveal] .constellation li {
+  opacity: 0;
+  transition: opacity 600ms var(--ease-out), color 300ms var(--ease-out);
+  transition-delay: calc(var(--i) * 70ms), 0ms;
+}
+
+.reveal-ready [data-reveal].is-in .constellation li {
+  opacity: 1;
+}
+
+.constellation .star {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--text);
+  box-shadow: 0 0 8px 1px color-mix(in srgb, var(--text) 40%, transparent);
+  animation: twinkle 3.2s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.7s);
+  transition: transform 300ms var(--ease-out), background-color 300ms;
+}
+
+.constellation li:hover {
+  color: var(--text);
+}
+
+.constellation li:hover .star {
+  transform: scale(1.8);
+  background: var(--accent);
+  box-shadow: 0 0 14px 3px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+@keyframes twinkle {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* ---------- Featured project: brackets close in and the card zooms up as it scrolls into view ---------- */
+.frame {
+  position: relative;
+  view-timeline: --frame block;
+}
+
+.frame::before,
+.frame::after {
+  content: "";
+  position: absolute;
+  top: -18px;
+  bottom: -18px;
+  width: 34px;
+  border: 3px solid var(--accent);
+  pointer-events: none;
+}
+
+.frame::before {
+  left: -30px;
+  border-right: 0;
+}
+
+.frame::after {
+  right: -30px;
+  border-left: 0;
+}
+
+@supports (animation-timeline: view()) {
+  .frame::before,
+  .frame::after {
+    animation: bracket-in linear both;
+    animation-timeline: --frame;
+    animation-range: entry 0% cover 42%;
+  }
+  .frame::before {
+    --from: -14vw;
+  }
+  .frame::after {
+    --from: 14vw;
+  }
+  .frame .feature {
+    animation: frame-zoom linear both;
+    animation-timeline: --frame;
+    animation-range: entry 0% cover 42%;
+  }
+}
+
+@keyframes bracket-in {
+  from {
+    opacity: 0;
+    translate: var(--from) 0;
+  }
+}
+
+@keyframes frame-zoom {
+  from {
+    scale: 0.84;
+    opacity: 0.25;
+    filter: blur(5px);
+  }
+}
+
+/* ---------- Project list: hovering one row dims the rest ---------- */
+.register > li {
+  transition: opacity 350ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .register:has(a.row:hover) > li:not(:hover) {
+    opacity: 0.35;
+  }
+  a.row .row-title {
+    transition: translate 350ms var(--ease-out), color 350ms;
+  }
+  a.row:hover .row-title {
+    translate: 8px 0;
+    color: var(--accent);
+  }
+}
+
+/* ---------- Closing statement: giant lines slide in from both sides as you scroll ---------- */
+.kinetic {
+  display: grid;
+  padding-block: var(--s9) var(--s6);
+  overflow: hidden;
+  font-family: "Unbounded Variable", var(--font-display);
+  font-weight: 700;
+  font-size: clamp(28px, 8.8vw, 150px);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  view-timeline: --kinetic block;
+}
+
+.kinetic span {
+  display: block;
+  padding-inline: var(--s5);
+  white-space: nowrap;
+}
+
+.kinetic span:nth-child(2) {
+  text-align: right;
+}
+
+.kinetic .accent {
+  color: var(--accent);
+}
+
+@supports (animation-timeline: view()) {
+  .kinetic span {
+    animation: kinetic-in linear both;
+    animation-timeline: --kinetic;
+    animation-range: entry 10% cover 50%;
+  }
+  .kinetic span:nth-child(1) {
+    --from: -40vw;
+  }
+  .kinetic span:nth-child(2) {
+    --from: 40vw;
+  }
+  .kinetic span:nth-child(3) {
+    --from: -25vw;
+  }
+}
+
+@keyframes kinetic-in {
+  from {
+    translate: var(--from) 0;
+    opacity: 0;
+  }
+}
+
+/* ---------- Magnetic buttons (Spotlight.tsx sets --tx/--ty) ---------- */
+.btn {
+  translate: var(--tx, 0) var(--ty, 0);
+  transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out), translate 300ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lit .lw,
+  .frame::before,
+  .frame::after,
+  .frame .feature,
+  .kinetic span,
+  .constellation .star {
+    animation: none;
+  }
+  .hl {
+    transition: none;
+    background-size: 100% 42%;
+  }
+}
+
+@media (max-width: 900px) {
+  .frame::before,
+  .frame::after {
+    display: none;
+  }
+}
+
 @media (max-width: 900px) {
   .feature,
   .about {

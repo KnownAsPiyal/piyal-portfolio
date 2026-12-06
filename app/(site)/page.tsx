@@ -3,6 +3,8 @@ import SiteChrome from "@/components/SiteChrome";
 import ContactForm from "@/components/ContactForm";
 import CountUp from "@/components/CountUp";
 import SplitText from "@/components/SplitText";
+import LitText from "@/components/LitText";
+import Constellation from "@/components/Constellation";
 import { ProjectGroups } from "@/components/ProjectRow";
 import {
   getCertifications,
@@ -114,7 +116,7 @@ export default async function Home() {
 
       {featured ? (
         <section className="section" aria-labelledby="featured-title">
-          <div className="wrap">
+          <div className="wrap frame">
             <div className="feature" data-reveal>
               <div>
                 <span className="label">Featured build{featured.status ? ` · ${featured.status}` : ""}</span>
@@ -184,20 +186,14 @@ export default async function Home() {
             </div>
             <div className="prose">
               {(aboutParas.length ? aboutParas : [settings.intro]).map((p, i) => (
-                <p key={i}>{p}</p>
+                <LitText key={i} text={p} highlight={settings.skills} />
               ))}
             </div>
           </div>
           {settings.skills.length ? (
             <div data-reveal>
               <span className="label">Tools I use every week</span>
-              <ul className="chips" style={{ marginTop: 16 }}>
-                {settings.skills.map((s) => (
-                  <li key={s} className="chip" style={{ fontSize: 14, padding: "6px 12px" }}>
-                    {s}
-                  </li>
-                ))}
-              </ul>
+              <Constellation skills={settings.skills} />
               {certifications.length ? (
                 <>
                   <span className="label" style={{ display: "block", marginTop: 40 }}>
@@ -322,6 +318,12 @@ export default async function Home() {
           </div>
         </section>
       ) : null}
+
+      <div className="kinetic" aria-hidden="true">
+        <span>Have a theme</span>
+        <span>in mind?</span>
+        <span className="accent">Let&apos;s talk.</span>
+      </div>
 
       <section className="section contact" id="contact" aria-labelledby="contact-title">
         <div className="wrap" data-reveal>
