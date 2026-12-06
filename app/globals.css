@@ -1766,10 +1766,7 @@ html:not(.reveal-ready) .hl {
   display: block;
   padding-inline: var(--s5);
   white-space: nowrap;
-}
-
-.kinetic span:nth-child(2) {
-  text-align: right;
+  text-align: center;
 }
 
 .kinetic .accent {
