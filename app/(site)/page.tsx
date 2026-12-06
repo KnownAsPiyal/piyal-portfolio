@@ -26,6 +26,9 @@ function formatDate(d: string | null) {
   return d ? new Date(d + "T00:00:00").toLocaleDateString("en-GB", { month: "short", year: "numeric" }) : "";
 }
 
+// The card shows the first few points; the case study has them all
+const FEATURE_POINTS = 6;
+
 export default async function Home() {
   const [settings, projects, experience, testimonials, certifications, writing] = await Promise.all([
     getSettings(),
@@ -140,7 +143,7 @@ export default async function Home() {
               </div>
               {featured.built.length || featured.planned.length ? (
                 <ol className="flow" aria-label="Pipeline">
-                  {featured.built.map((b) => (
+                  {featured.built.slice(0, FEATURE_POINTS).map((b) => (
                     <li key={b}>{b}</li>
                   ))}
                   {featured.planned.map((b) => (

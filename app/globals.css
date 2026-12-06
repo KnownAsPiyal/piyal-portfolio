@@ -1682,11 +1682,12 @@ html:not(.reveal-ready) .hl {
 }
 
 @supports (animation-timeline: view()) {
+  /* Fixed distance, not a share of the card: a tall card would otherwise stay mid-zoom for most of its scroll */
   .frame::before,
   .frame::after {
     animation: bracket-in linear both;
     animation-timeline: --frame;
-    animation-range: entry 0% cover 42%;
+    animation-range: entry 0% entry 55vh;
   }
   .frame::before {
     --from: -14vw;
@@ -1697,7 +1698,7 @@ html:not(.reveal-ready) .hl {
   .frame .feature {
     animation: frame-zoom linear both;
     animation-timeline: --frame;
-    animation-range: entry 0% cover 42%;
+    animation-range: entry 0% entry 55vh;
   }
 }
 
@@ -1712,7 +1713,6 @@ html:not(.reveal-ready) .hl {
   from {
     scale: 0.84;
     opacity: 0.25;
-    filter: blur(5px);
   }
 }
 
