@@ -1752,7 +1752,7 @@ html:not(.reveal-ready) .hl {
   overflow: hidden;
   font-family: "Unbounded Variable", var(--font-display);
   font-weight: 700;
-  font-size: clamp(28px, 8.8vw, 150px);
+  font-size: clamp(24px, 5.6vw, 96px);
   line-height: 1.02;
   letter-spacing: -0.03em;
   text-transform: uppercase;
