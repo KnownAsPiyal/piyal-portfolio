@@ -95,6 +95,8 @@ export default function MeteorSky() {
     };
 
     const resize = () => {
+      // Mobile address bars change the height on every scroll; redrawing then makes the sky jump
+      if (canvas.width && window.innerWidth === w && Math.abs(window.innerHeight - h) < 200) return;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = window.innerWidth;
       h = window.innerHeight;
