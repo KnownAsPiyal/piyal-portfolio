@@ -65,3 +65,4 @@ Row level security does the real protection. The anon key is public by design. A
 ## Drafts to finish
 
 `seed.sql` loads four unpublished drafts: Uncle Bills Pet Centers, Seabags, Brown Butter Cookie Company and Cartel Roasting Co. Write your own role, team and delivery for each, then publish. Also fill in the about text, experience dates, email, socials and the ticket2pr approach section, which still contain placeholder text.
+# piyal-portfolio
