@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
@@ -31,6 +32,9 @@ function LoginForm() {
         <input type="password" name="password" autoComplete="current-password" required />
       </label>
       <SubmitButton pendingText="Signing in…">Sign in</SubmitButton>
+      <Link href="/admin/login/reset" style={{ fontSize: 14 }}>
+        Forgot password?
+      </Link>
     </form>
   );
 }
