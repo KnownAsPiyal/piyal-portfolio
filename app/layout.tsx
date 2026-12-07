@@ -25,7 +25,7 @@ export const viewport: Viewport = {
   themeColor: "#0b0e1a",
   width: "device-width",
   initialScale: 1,
-  viewportFit: "cover",
+  // No viewportFit "cover": with it, iPhone Safari changes the top safe area as its toolbar collapses, and the sticky header bounced
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

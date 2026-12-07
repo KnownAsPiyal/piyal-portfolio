@@ -20,6 +20,25 @@ export default function ChatBox({ name }: { name: string }) {
     if (open) input.current?.focus();
   }, [open]);
 
+  // iPhone keyboards cover the page instead of shrinking it: follow the visible area so the panel sits just above the keyboard
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!open || !vv) return;
+    const fit = () => {
+      const covered = Math.max(0, document.documentElement.clientHeight - vv.height - vv.offsetTop);
+      box.current?.style.setProperty("--kb", `${covered}px`);
+      box.current?.style.setProperty("--vvh", `${vv.height}px`);
+    };
+    fit();
+    vv.addEventListener("resize", fit);
+    vv.addEventListener("scroll", fit);
+    return () => {
+      vv.removeEventListener("resize", fit);
+      vv.removeEventListener("scroll", fit);
+    };
+  }, [open]);
+
   async function ask(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const text = input.current?.value.trim();
@@ -44,7 +63,7 @@ export default function ChatBox({ name }: { name: string }) {
   }
 
   return (
-    <div className="chat" data-open={open || undefined}>
+    <div className="chat" data-open={open || undefined} ref={box}>
       {open ? (
         <section className="chat-panel" aria-label={`Ask about ${first}`} onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
           <header>

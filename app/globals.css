@@ -202,7 +202,6 @@ p {
   position: sticky;
   top: 0;
   z-index: 20;
-  padding-top: env(safe-area-inset-top);
   background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 92%, transparent), color-mix(in srgb, var(--bg) 60%, transparent));
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -2047,7 +2046,7 @@ body:has(.admin, .login)::after {
 .chat {
   position: fixed;
   right: var(--s5);
-  bottom: var(--s5);
+  bottom: calc(var(--s5) + var(--kb, 0px)); /* --kb: height the phone keyboard covers, set by ChatBox */
   z-index: 55;
   display: grid;
   justify-items: end;
@@ -2058,7 +2057,7 @@ body:has(.admin, .login)::after {
 }
 .chat-panel {
   width: min(380px, calc(100vw - 2 * var(--s5)));
-  max-height: min(560px, calc(100svh - 120px));
+  max-height: min(560px, calc(var(--vvh, 100svh) - 120px));
   display: grid;
   grid-template-rows: auto 1fr auto auto;
   background: var(--bg-raised);
@@ -2138,8 +2137,10 @@ body:has(.admin, .login)::after {
   color: var(--text-faint);
 }
 @media (max-width: 480px) {
-  .chat { right: var(--s3); bottom: var(--s3); }
-  .chat-panel { width: calc(100vw - 2 * var(--s3)); }
+  .chat { right: var(--s3); bottom: calc(var(--s3) + var(--kb, 0px)); }
+  .chat-panel { width: calc(100vw - 2 * var(--s3)); max-height: calc(var(--vvh, 100svh) - 2 * var(--s3)); }
+  /* The panel has its own close button; the pill would only take room from the keyboard */
+  .chat[data-open] .chat-toggle { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .chat-panel { animation: none; }
