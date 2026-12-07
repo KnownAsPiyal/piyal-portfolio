@@ -7,6 +7,7 @@ import SmoothScroll from "./SmoothScroll";
 import Cursor from "./Cursor";
 import Roll from "./Roll";
 import LocalTime from "./LocalTime";
+import ChatBox from "./ChatBox";
 import type { Settings } from "@/lib/types";
 
 export default function SiteChrome({ settings, children }: { settings: Settings; children: React.ReactNode }) {
@@ -40,6 +41,7 @@ export default function SiteChrome({ settings, children }: { settings: Settings;
       <SmoothScroll />
       <Reveal />
       <Spotlight />
+      <ChatBox name={settings.name} />
       <div className="page">
         <header className="site-header">
           <div className="wrap">
