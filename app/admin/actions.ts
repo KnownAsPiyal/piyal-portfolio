@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { createAdminClient } from "@/lib/supabase/server";
 import { lists } from "@/lib/lists";
 import { readRange } from "@/lib/dates";
@@ -81,43 +82,33 @@ export async function signIn(_prev: string | null, form: FormData): Promise<stri
   redirect("/admin");
 }
 
-export type ResetState = { email?: string; error?: string; info?: string } | null;
+export type ResetState = { error?: string; info?: string } | null;
 
-/**
- * Forgot password, two steps on one form: no code yet → email a recovery code;
- * with a code → check it, set the new password and sign in.
- */
+/** Forgot password: emails Supabase's reset link. The link signs you in at /admin/login/callback, which opens /admin/password. */
 export async function resetPassword(_prev: ResetState, form: FormData): Promise<ResetState> {
   const supabase = await createAdminClient();
   const email = str(form, "email").toLowerCase();
-  const code = str(form, "code").replace(/\s/g, "");
   if (!email) return { error: "Enter your email." };
-
-  if (!form.has("code")) {
-    const { error } = await supabase.auth.resetPasswordForEmail(email);
-    if (error && /rate limit|seconds/i.test(error.message)) {
-      return { error: "Too many emails sent. Wait a few minutes, then try again." };
-    }
-    // Same answer whether or not the account exists, so this page can't be used to test emails
-    return { email, info: `If ${email} is an admin account, a code is on its way. It can take a minute; check spam too.` };
+  const origin = (await headers()).get("origin") ?? "";
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${origin}/admin/login/callback` });
+  if (error && /rate limit|seconds/i.test(error.message)) {
+    return { error: "Too many emails sent. Wait a few minutes, then try again." };
   }
+  // Same answer whether or not the account exists, so this page can't be used to test emails
+  return {
+    info: `If ${email} is an admin account, a reset link is on its way (check spam too). Open it in this same browser.`,
+  };
+}
 
+/** Change password from inside the admin, also where the reset link lands. */
+export async function changePassword(form: FormData) {
+  const supabase = await requireAdmin();
   const password = String(form.get("password") ?? "");
-  const again = { email };
-  if (!/^\d{6,10}$/.test(code)) return { ...again, error: "The code is the 6-digit number from the email." };
-  if (password.length < 10) return { ...again, error: "Use at least 10 characters for the new password." };
-  if (password !== String(form.get("confirm") ?? "")) return { ...again, error: "The two passwords don't match." };
-
-  const { error } = await supabase.auth.verifyOtp({ email, token: code, type: "recovery" });
-  if (error) return { ...again, error: "That code is wrong or has expired. Send a new one." };
-  const { data: ok } = await supabase.rpc("is_admin");
-  if (!ok) {
-    await supabase.auth.signOut();
-    return { error: "This account isn't on the admin list." };
-  }
-  const { error: updateError } = await supabase.auth.updateUser({ password });
-  if (updateError) return { ...again, error: `Couldn't save the new password: ${updateError.message}` };
-  redirect("/admin?" + new URLSearchParams({ saved: "your new password" }));
+  if (password.length < 10) back("/admin/password", { error: "Use at least 10 characters for the new password." });
+  if (password !== String(form.get("confirm") ?? "")) back("/admin/password", { error: "The two passwords don't match." });
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) back("/admin/password", { error: `Couldn't save the new password: ${error.message}` });
+  back("/admin/password", { saved: "your new password" });
 }
 
 export async function signOut() {

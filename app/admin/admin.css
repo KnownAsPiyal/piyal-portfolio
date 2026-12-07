@@ -339,16 +339,6 @@
   font-size: 28px;
 }
 
-.login a,
-.link-button {
+.login a {
   color: var(--accent);
-  font: inherit;
-}
-.link-button {
-  background: none;
-  border: 0;
-  padding: 0;
-  margin-right: var(--s3);
-  text-decoration: underline;
-  cursor: pointer;
 }

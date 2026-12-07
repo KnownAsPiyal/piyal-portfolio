@@ -11,6 +11,7 @@ const links = [
   { href: "/admin/certifications", label: "Certifications" },
   { href: "/admin/writing", label: "Writing" },
   { href: "/admin/messages", label: "Messages" },
+  { href: "/admin/password", label: "Password" },
 ];
 
 export default function AdminNav() {
