@@ -650,6 +650,8 @@ a.row {
 /* Case study page */
 .crumbs {
   display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   gap: var(--s2);
   font-size: 14px;
   color: var(--text-faint);
