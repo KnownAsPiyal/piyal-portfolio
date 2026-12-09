@@ -106,14 +106,14 @@ drop policy if exists "experience admin write" on public.experience;
 create policy "experience admin write" on public.experience for all using (public.is_admin()) with check (public.is_admin());
 
 -- Tiny table the daily cron pings so the free project stays active
-create table if not exists public.heartbeat (
-  id int primary key default 1 check (id = 1),
-  pinged_at timestamptz not null default now()
+create table if not exists public.automation_keepalive (
+  id int primary key
 );
-alter table public.heartbeat enable row level security;
-drop policy if exists "heartbeat read" on public.heartbeat;
-create policy "heartbeat read" on public.heartbeat for select using (true);
-insert into public.heartbeat (id) values (1) on conflict do nothing;
+insert into public.automation_keepalive (id) values (1) on conflict (id) do nothing;
+alter table public.automation_keepalive enable row level security;
+grant select on public.automation_keepalive to anon;
+drop policy if exists "keepalive_read" on public.automation_keepalive;
+create policy "keepalive_read" on public.automation_keepalive for select to anon using (id = 1);
 
 -- Month ranges picked in the admin (end_date null = ongoing); period holds the display text built from them
 alter table public.experience add column if not exists start_date date;

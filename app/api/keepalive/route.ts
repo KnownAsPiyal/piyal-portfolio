@@ -13,6 +13,6 @@ export async function GET(request: Request) {
   }
   if (!hasSupabase) return NextResponse.json({ ok: false, reason: "not configured" });
   const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } });
-  const { error } = await supabase.from("heartbeat").select("pinged_at").limit(1);
+  const { error } = await supabase.from("automation_keepalive").select("id").limit(1);
   return NextResponse.json({ ok: !error, at: new Date().toISOString() });
 }
